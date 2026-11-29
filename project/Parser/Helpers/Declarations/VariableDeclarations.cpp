@@ -8,11 +8,13 @@ void VariableDeclaration::ParseVarDecl(int &i)
 {
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size())
     {
+        std::cerr << "Syntax Error: unexpected end of input in variable declaration\n";
         return;
     }
 
     if (Lexer::tokens[static_cast<size_t>(i)].Value != "var")
     {
+        std::cerr << "Syntax Error: expected 'var'\n";
         return;
     }
     ++i;
@@ -20,21 +22,21 @@ void VariableDeclaration::ParseVarDecl(int &i)
     ParseDataType(i);
     if (VariableDeclarationNode.Children.empty())
     {
-        std::cerr << "Parse error: expected a variable type after 'var'.\n";
+        std::cerr << "Syntax Error: expected a variable type after 'var'\n";
         return;
     }
 
     ParseIdentifier(i);
     if (VariableDeclarationNode.Children.size() != 2)
     {
-        std::cerr << "Parse error: expected a variable name.\n";
+        std::cerr << "Syntax Error: expected a variable name\n";
         return;
     }
 
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size() ||
         Lexer::tokens[i].Value != "=")
     {
-        std::cerr << "Parse error: expected '=' after the variable name.\n";
+        std::cerr << "Syntax Error: expected '=' after the variable name\n";
         return;
     }
 
@@ -42,7 +44,7 @@ void VariableDeclaration::ParseVarDecl(int &i)
     ParseValue(i);
     if (VariableDeclarationNode.Children.size() != 3)
     {
-        std::cerr << "Parse error: expected a variable value after '='.\n";
+        std::cerr << "Syntax Error: expected a variable value after '='\n";
         return;
     }
 
@@ -50,7 +52,7 @@ void VariableDeclaration::ParseVarDecl(int &i)
         Lexer::tokens[i].Value != ";")
     {
         VariableDeclarationNode.Children.clear();
-        std::cerr << "Parse error: expected ';' after the variable declaration.\n";
+        std::cerr << "Syntax Error: expected ';' after the variable declaration\n";
         return;
     }
 
@@ -61,11 +63,13 @@ void VariableDeclaration::ParseIdentifier(int &i)
 {
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size())
     {
+        std::cerr << "Syntax Error: unexpected end of input after variable name\n";
         return;
     }
 
     if (Lexer::tokens[i].TokenType != Lexer::IDENTIFIER)
     {
+        std::cerr << "Syntax Error: expected variable name\n";
         return;
     }
 
@@ -78,6 +82,7 @@ void VariableDeclaration::ParseDataType(int &i)
 {
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size())
     {
+        std::cerr << "Syntax Error: unexpected end of input after 'var'\n";
         return;
     }
 
@@ -112,6 +117,7 @@ void VariableDeclaration::ParseDataType(int &i)
         ++i;
     }
     else {
+        std::cerr << "Syntax Error: expected variable type\n";
         return;
     }
 
@@ -122,6 +128,7 @@ void VariableDeclaration::ParseValue(int &i)
 {
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size())
     {
+        std::cerr << "Syntax Error: unexpected end of input after '='\n";
         return;
     }
 
@@ -165,6 +172,7 @@ void VariableDeclaration::ParseValue(int &i)
     }
     else
     {
+        std::cerr << "Syntax Error: unexpected or invalid variable value\n";
         return;
     }
 

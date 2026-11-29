@@ -3,6 +3,7 @@
 void Parser::parser(int& i) {
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size())
     {
+        std::cerr << "Syntax Error: unexpected end of input\n";
         return;
     }
 
@@ -24,6 +25,7 @@ void Parser::parser(int& i) {
         declaration.ParseImportDeclaration(i, "");
         if (!declaration.ImportDeclarationNode.Children.empty())
         {
+            ImportAliases[declaration.Statement.alias] = declaration.Statement.module;
             Program.Children.push_back(declaration.ImportDeclarationNode);
         }
     }
@@ -33,6 +35,9 @@ void Parser::parser(int& i) {
         declaration.ParseFunctionDeclaration(i);
         if (declaration.FunctionDeclarationNode.Children.size() >= 3)
         {
+            FunctionAliases[declaration.FunctionAlias.Value] =
+                std::make_pair(declaration.FunctionName.Value,
+                               declaration.Arguments.Children.size());
             Program.Children.push_back(declaration.FunctionDeclarationNode);
         }
     }
@@ -130,6 +135,30 @@ void Parser::parser(int& i) {
         {
             Program.Children.push_back(declaration.ContinueStatementNode);
         }
+    }
+    else if (Lexer::tokens[static_cast<size_t>(i)].TokenType == Lexer::IDENTIFIER &&
+             static_cast<size_t>(i) + 1 < Lexer::tokens.size() &&
+             Lexer::tokens[static_cast<size_t>(i) + 1].Value == ";")
+    {
+        CallExpr call;
+        call.alias = currentValue;
+        const auto function = FunctionAliases.find(call.alias);
+        if (function == FunctionAliases.end())
+        {
+            std::cerr << "Unknown function alias: " << call.alias << '\n';
+        }
+        else if (function->second.second != 0)
+        {
+            std::cerr << "Wrong argument count for " << call.alias
+                      << ": expected " << function->second.second << ", got 0\n";
+        }
+        else
+        {
+            call.symbol = function->second.first;
+            Program.Children.push_back(
+                ASTnode::MakeNode(ASTnode::FUNCTION_CALL, call.symbol));
+        }
+        i += 2;
     }
 
     if (i <= previousIndex)

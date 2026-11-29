@@ -4,6 +4,7 @@ void Lexer::ParseString(const std::string &input, size_t &i)
 {
     if (i >= input.size() || input[i] != '"')
     {
+        std::cerr << "Lexer Failed: expected string literal\n";
         return;
     }
 
@@ -13,6 +14,12 @@ void Lexer::ParseString(const std::string &input, size_t &i)
     while (i < input.size() && input[i] != '"')
     {
         ++i;
+    }
+
+    if (i >= input.size())
+    {
+        std::cerr << "Lexer Failed: unterminated string\n";
+        return;
     }
 
     if (i < input.size())
@@ -26,6 +33,7 @@ void Lexer::ParseInt(const std::string &input, size_t &i)
 {
     if (i >= input.size() || !std::isdigit(static_cast<unsigned char>(input[i])))
     {
+        std::cerr << "Lexer Failed: expected integer\n";
         return;
     }
 
@@ -43,6 +51,7 @@ void Lexer::ParseDouble(const std::string &input, size_t &i)
 {
     if (i >= input.size() || !std::isdigit(static_cast<unsigned char>(input[i])))
     {
+        std::cerr << "Lexer Failed: expected double\n";
         return;
     }
 
@@ -73,6 +82,7 @@ void Lexer::ParseChar(const std::string &input, size_t &i)
 {
     if (i >= input.size() || input[i] != '\'')
     {
+        std::cerr << "Lexer Failed: expected char literal\n";
         return;
     }
 
@@ -80,6 +90,7 @@ void Lexer::ParseChar(const std::string &input, size_t &i)
 
     if (i >= input.size())
     {
+        std::cerr << "Lexer Failed: unterminated char literal\n";
         return;
     }
 
@@ -97,6 +108,7 @@ void Lexer::ParseBool(const std::string &input, size_t &i)
 {
     if (i >= input.size())
     {
+        std::cerr << "Lexer Failed: unterminated bool literal\n";
         return;
     }
 

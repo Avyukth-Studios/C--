@@ -4,6 +4,7 @@ Helper help;
 void FunctionDeclaration::ParseFunctionDeclaration(int& i) {
     FunctionDeclarationNode = ASTnode::MakeNode(ASTnode::FUNCTION_DECL, "");
     FunctionName = ASTnode::MakeNode(ASTnode::FUNCTION_NAME, "");
+    FunctionAlias = ASTnode::MakeNode(ASTnode::FUNCTION_ALIAS, "");
     ReturnType = ASTnode::MakeNode(ASTnode::TYPE, "");
     Arguments = ASTnode::MakeNode(ASTnode::FUNCTION_ARGS, "");
     FunctionBody = ASTnode::MakeNode(ASTnode::FUNCTION_BODY, "");
@@ -11,17 +12,32 @@ void FunctionDeclaration::ParseFunctionDeclaration(int& i) {
     if (!help.FindKeywords(i, "fn") ||
         !help.Universal(i, {true, true}) ||
         Lexer::tokens[static_cast<size_t> (i)].TokenType != Lexer::IDENTIFIER) {
+        std::cerr << "Syntax Error: expected function name after 'fn'\n";
         return;
     }
     FunctionName = ASTnode::MakeNode(
         ASTnode::FUNCTION_NAME, Lexer::tokens[static_cast<size_t> (i)].Value);
+    FunctionAlias = ASTnode::MakeNode(ASTnode::FUNCTION_ALIAS, FunctionName.Value);
     ++i;
+    if (help.Universal(i, {true, true}) &&
+        Lexer::tokens[static_cast<size_t>(i)].Value == "as") {
+        ++i;
+        if (!help.Universal(i, {true, true}) ||
+            Lexer::tokens[static_cast<size_t>(i)].TokenType != Lexer::IDENTIFIER) {
+            std::cerr << "Syntax Error: expected function alias after 'as'\n";
+            return;
+        }
+        FunctionAlias.Value = Lexer::tokens[static_cast<size_t>(i)].Value;
+        ++i;
+    }
     if (!ParseArguments(i)) {
+        std::cerr << "Syntax Error: invalid or missing function arguments\n";
         return;
     }
 
     if (help.FindKeywords(i, "->")) {
         if (!help.Universal(i, {true, true})) {
+            std::cerr << "Syntax Error: unexpected end of input after '->'\n";
             return;
         }
 
@@ -42,6 +58,7 @@ void FunctionDeclaration::ParseFunctionDeclaration(int& i) {
         } else if (typeValue == "auto") {
             typeName = "AUTO";
         } else {
+            std::cerr << "Syntax Error: invalid function return type\n";
             return;
         }
         ReturnType = ASTnode::MakeNode(ASTnode::TYPE, typeName);
@@ -49,10 +66,14 @@ void FunctionDeclaration::ParseFunctionDeclaration(int& i) {
     }
 
     if (!ParseFunctionBody(i)) {
+        std::cerr << "Syntax Error: invalid or unterminated function body\n";
         return;
     }
 
     FunctionDeclarationNode.Children.push_back(FunctionName);
+    if (FunctionAlias.Value != FunctionName.Value) {
+        FunctionDeclarationNode.Children.push_back(FunctionAlias);
+    }
     if (!ReturnType.Value.empty()) {
         FunctionDeclarationNode.Children.push_back(ReturnType);
     }
@@ -62,6 +83,7 @@ void FunctionDeclaration::ParseFunctionDeclaration(int& i) {
 
 bool FunctionDeclaration::ParseFunctionBody(int& i) {
     if (!help.Universal(i, {true, true, true, "["})) {
+        std::cerr << "Syntax Error: missing '{' after function declaration\n";
         return false;
     }
 
@@ -153,6 +175,7 @@ bool FunctionDeclaration::ParseFunctionBody(int& i) {
         }
 
         if (i <= previousIndex) {
+            std::cerr << "Syntax Error: function body did not advance\n";
             return false;
         }
     }
@@ -161,11 +184,13 @@ bool FunctionDeclaration::ParseFunctionBody(int& i) {
         ++i;
         return true;
     }
+    std::cerr << "Syntax Error: missing '}' after function body\n";
     return false;
 }
 bool FunctionDeclaration::ParseArguments(int& i)
 {
     if (!help.Universal(i, {true, true})) {
+        std::cerr << "Syntax Error: unexpected end of input in function arguments\n";
         return false;
     }
     if (help.Universal(i, {false, false, true, "["})) {
@@ -175,6 +200,7 @@ bool FunctionDeclaration::ParseArguments(int& i)
         return true;
     }
     if (!help.Universal(i, {false, false, true, "("})) {
+        std::cerr << "Syntax Error: invalid function arguments\n";
         return false;
     }
     ++i;
@@ -186,11 +212,13 @@ bool FunctionDeclaration::ParseArguments(int& i)
 
     while (true) {
         if (!help.Universal(i, {false, false, true, "var"})) {
+            std::cerr << "Syntax Error: expected 'var' for function argument\n";
             return false;
         }
 
         ParseVariableDeclFunc(i);
         if (VariableDeclFunc.Value.empty()) {
+            std::cerr << "Syntax Error: invalid function argument declaration\n";
             return false;
         }
         Arguments.Children.push_back(VariableDeclFunc);
@@ -201,6 +229,7 @@ bool FunctionDeclaration::ParseArguments(int& i)
         if (help.FindKeywords(i, ")")) {
             return true;
         }
+            std::cerr << "Syntax Error: expected ',' or ')' in function arguments\n";
         return false;
     }
 }
@@ -210,14 +239,17 @@ void FunctionDeclaration::ParseVariableDeclFunc(int& i)
     VariableDeclFunc = ASTnode::MakeNode(ASTnode::DATA_TYPES, "");
 
     if (!help.Universal(i, {true, true, false, ""})) {
+        std::cerr << "Syntax Error: unexpected end of input in function argument\n";
         return;
     }
     if (!help.Universal(i, {false, false, true, "var"})) {
+        std::cerr << "Syntax Error: expected 'var' in function argument\n";
         return;
     }
     ++i;
 
     if (!help.Universal(i, {true, true})) {
+        std::cerr << "Syntax Error: unexpected end of input after 'var' in function argument\n";
         return;
     }
 
@@ -229,6 +261,7 @@ void FunctionDeclaration::ParseVariableDeclFunc(int& i)
         help.Universal(i, {false, false, true, "string"}) ||
         help.Universal(i, {false, false, true, "char"});
     if (!isType) {
+        std::cerr << "Syntax Error: expected argument type\n";
         return;
     }
 
@@ -238,9 +271,11 @@ void FunctionDeclaration::ParseVariableDeclFunc(int& i)
     ++i;
 
     if (!help.Universal(i, {true, true, false, ""})) {
+        std::cerr << "Syntax Error: unexpected end of input after argument type\n";
         return;
     }
     if (Lexer::tokens[static_cast<size_t> (i)].TokenType != Lexer::IDENTIFIER) {
+        std::cerr << "Syntax Error: expected function argument name\n";
         return;
     }
 

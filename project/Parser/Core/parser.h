@@ -1,9 +1,28 @@
 #include "../../Lexer/Core/lexer.h"
+#include <cstddef>
+#include <string>
+#include <unordered_map>
+#include <utility>
 #pragma once
+
+struct ImportStmt
+{
+    std::string module;
+    std::string alias;
+};
+
+struct CallExpr
+{
+    std::string alias;
+    std::string symbol;
+};
+
 class Parser {
     public:
         void parser(int& i);
         ASTnode::Node Program = ASTnode::MakeNode(ASTnode::PROGRAM, "");
+        std::unordered_map<std::string, std::string> ImportAliases;
+        std::unordered_map<std::string, std::pair<std::string, std::size_t>> FunctionAliases;
 };
 
 class ControlFlowStatement
@@ -60,7 +79,7 @@ class ImportDeclaration {
     public:
         inline void ParseImportDeclaration(int& i, const std::string& input);
         ASTnode::Node ImportDeclarationNode = ASTnode::MakeNode(ASTnode::IMPORT, "");
-        ASTnode::Node LibraryName = ASTnode::MakeNode(ASTnode::STRING, "");
+        ImportStmt Statement;
 };
 
 class FunctionDeclaration {
@@ -71,6 +90,7 @@ class FunctionDeclaration {
         inline void ParseVariableDeclFunc(int& i);
         ASTnode::Node FunctionDeclarationNode = ASTnode::MakeNode(ASTnode::FUNCTION_DECL, "");
         ASTnode::Node FunctionName = ASTnode::MakeNode(ASTnode::FUNCTION_NAME, "");
+        ASTnode::Node FunctionAlias = ASTnode::MakeNode(ASTnode::FUNCTION_ALIAS, "");
         ASTnode::Node ReturnType = ASTnode::MakeNode(ASTnode::TYPE, "");
         ASTnode::Node Arguments = ASTnode::MakeNode(ASTnode::FUNCTION_ARGS, "");
         ASTnode::Node FunctionBody = ASTnode::MakeNode(ASTnode::FUNCTION_BODY, "");

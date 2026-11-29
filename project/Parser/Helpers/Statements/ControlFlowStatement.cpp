@@ -8,11 +8,13 @@ void ControlFlowStatement::ParseIfStatement(int &i)
     {
         if (!help.Universal(i, {true, true, true, "("}))
         {
+            std::cerr << "Syntax Error: missing '(' after 'if'\n";
             return;
         }
         ASTnode::Node condition = help.parseCondition(i);
         if (condition.Children.size() != 4)
         {
+            std::cerr << "Syntax Error: expected expression\n";
             return;
         }
         ControlFlowStatementNode.Value = "if";
@@ -38,11 +40,13 @@ void ControlFlowStatement::ParseElseIfStatement(int &i)
     {
         if (!help.Universal(i, {true, true, true, "("}))
         {
+            std::cerr << "Syntax Error: missing '(' after 'else if'\n";
             return;
         }
         ASTnode::Node condition = help.parseCondition(i);
         if (condition.Children.size() != 4)
         {
+            std::cerr << "Syntax Error: expected expression\n";
             return;
         }
         ControlFlowStatementNode.Value = "else if";

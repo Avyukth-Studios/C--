@@ -4,7 +4,7 @@ void Lexer::keywords(const std::string &input, size_t &i)
 {
     if (i >= input.size())
     {
-        std::cerr << "Error Tokenizing";
+        std::cerr << "Lexer Failed: unexpected end of input\n";
         return;
     }
     const size_t start = i;

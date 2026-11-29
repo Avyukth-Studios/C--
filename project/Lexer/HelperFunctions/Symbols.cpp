@@ -4,6 +4,7 @@ void Lexer::Symbols(const std::string &input, std::size_t &i)
 {
     if (i >= input.size())
     {
+        std::cerr << "Lexer Failed: unexpected end of input\n";
         return;
     }
 

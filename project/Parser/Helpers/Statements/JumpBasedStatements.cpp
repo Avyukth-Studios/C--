@@ -4,12 +4,14 @@ void JumpBasedStatements::ParseBreakStatement(int &i) {
     BreakStatementNode = ASTnode::MakeNode(ASTnode::BREAK_STATEMENT, "");
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size() ||
         Lexer::tokens[static_cast<size_t> (i)].Value != "break") {
+        std::cerr << "Syntax Error: expected 'break'\n";
         return;
     }
     ++i;
 
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size() ||
         Lexer::tokens[static_cast<size_t> (i)].Value != ";") {
+        std::cerr << "Syntax Error: missing ';' after 'break'\n";
         return;
     }
     ++i;
@@ -20,11 +22,13 @@ void JumpBasedStatements::ParseReturnStatement(int &i) {
     ReturnStatementNode = ASTnode::MakeNode(ASTnode::RETURN_STATEMENT, "");
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size() ||
         Lexer::tokens[static_cast<size_t> (i)].Value != "return") {
+        std::cerr << "Syntax Error: expected 'return'\n";
         return;
     }
 
     ++i;
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size()) {
+        std::cerr << "Syntax Error: expected expression or ';' after 'return'\n";
         return;
     }
 
@@ -40,6 +44,7 @@ void JumpBasedStatements::ParseReturnStatement(int &i) {
         return;
     }
     if (!isValid) {
+        std::cerr << "Syntax Error: expected return expression\n";
         return;
     }
     const std::string returnValue = Lexer::tokens[static_cast<size_t> (i)].Value;
@@ -47,6 +52,7 @@ void JumpBasedStatements::ParseReturnStatement(int &i) {
 
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size() ||
         Lexer::tokens[static_cast<size_t> (i)].Value != ";") {
+        std::cerr << "Syntax Error: missing ';' after return expression\n";
         return;
     }
     ++i;
@@ -58,12 +64,14 @@ void JumpBasedStatements::ParseContinueStatement(int &i) {
     ContinueStatementNode = ASTnode::MakeNode(ASTnode::CONTINUE_STATEMENT, "");
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size() ||
         Lexer::tokens[static_cast<size_t> (i)].Value != "continue") {
+        std::cerr << "Syntax Error: expected 'continue'\n";
         return;
     }
     ++i;
 
     if (i < 0 || static_cast<size_t>(i) >= Lexer::tokens.size() ||
         Lexer::tokens[static_cast<size_t> (i)].Value != ";") {
+        std::cerr << "Syntax Error: missing ';' after 'continue'\n";
         return;
     }
     ++i;
