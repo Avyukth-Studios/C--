@@ -1,5 +1,5 @@
 #include "../../../Include/includes.h"
-Helper help;
+static Helper help;
 
 void ImportDeclaration::ParseImportDeclaration(int& i,const std::string& input) {
     (void)input;

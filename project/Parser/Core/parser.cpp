@@ -138,6 +138,33 @@ void Parser::parser(int& i) {
     }
     else if (Lexer::tokens[static_cast<size_t>(i)].TokenType == Lexer::IDENTIFIER &&
              static_cast<size_t>(i) + 1 < Lexer::tokens.size() &&
+             (Lexer::tokens[static_cast<size_t>(i) + 1].Value == "(" ||
+              Lexer::tokens[static_cast<size_t>(i) + 1].Value == "=" ||
+              Lexer::tokens[static_cast<size_t>(i) + 1].Value == "+=" ||
+              Lexer::tokens[static_cast<size_t>(i) + 1].Value == "-=" ||
+              Lexer::tokens[static_cast<size_t>(i) + 1].Value == "*=" ||
+              Lexer::tokens[static_cast<size_t>(i) + 1].Value == "/=" ||
+              Lexer::tokens[static_cast<size_t>(i) + 1].Value == "%=" ||
+              Lexer::tokens[static_cast<size_t>(i) + 1].Value == "++" ||
+              Lexer::tokens[static_cast<size_t>(i) + 1].Value == "--"))
+    {
+        Helper expressionParser;
+        ASTnode::Node statement = expressionParser.parseExpression(i);
+        if ((statement.Type != ASTnode::DATA_TYPES ||
+             !statement.Value.empty() || !statement.Children.empty()) &&
+            static_cast<size_t>(i) < Lexer::tokens.size() &&
+            Lexer::tokens[static_cast<size_t>(i)].Value == ";")
+        {
+            ++i;
+            Program.Children.push_back(statement);
+        }
+        else
+        {
+            std::cerr << "Syntax Error: invalid expression statement\n";
+        }
+    }
+    else if (Lexer::tokens[static_cast<size_t>(i)].TokenType == Lexer::IDENTIFIER &&
+             static_cast<size_t>(i) + 1 < Lexer::tokens.size() &&
              Lexer::tokens[static_cast<size_t>(i) + 1].Value == ";")
     {
         CallExpr call;
@@ -159,6 +186,10 @@ void Parser::parser(int& i) {
                 ASTnode::MakeNode(ASTnode::FUNCTION_CALL, call.symbol));
         }
         i += 2;
+    }
+    else
+    {
+        std::cerr << "Syntax Error: unexpected token '" << currentValue << "'\n";
     }
 
     if (i <= previousIndex)

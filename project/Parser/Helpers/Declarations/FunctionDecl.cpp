@@ -1,6 +1,6 @@
 #include "../../../Include/includes.h"
 
-Helper help;
+static Helper help;
 void FunctionDeclaration::ParseFunctionDeclaration(int& i) {
     FunctionDeclarationNode = ASTnode::MakeNode(ASTnode::FUNCTION_DECL, "");
     FunctionName = ASTnode::MakeNode(ASTnode::FUNCTION_NAME, "");
@@ -168,9 +168,32 @@ bool FunctionDeclaration::ParseFunctionBody(int& i) {
             if (jumpStatements.ContinueStatementNode.Value == "continue") {
                 FunctionBody.Children.push_back(jumpStatements.ContinueStatementNode);
             }
+        } else if (Lexer::tokens[static_cast<size_t>(i)].TokenType == Lexer::IDENTIFIER &&
+                   static_cast<size_t>(i) + 1 < Lexer::tokens.size() &&
+                   (Lexer::tokens[static_cast<size_t>(i) + 1].Value == "(" ||
+                    Lexer::tokens[static_cast<size_t>(i) + 1].Value == "=" ||
+                    Lexer::tokens[static_cast<size_t>(i) + 1].Value == "+=" ||
+                    Lexer::tokens[static_cast<size_t>(i) + 1].Value == "-=" ||
+                    Lexer::tokens[static_cast<size_t>(i) + 1].Value == "*=" ||
+                    Lexer::tokens[static_cast<size_t>(i) + 1].Value == "/=" ||
+                    Lexer::tokens[static_cast<size_t>(i) + 1].Value == "%=" ||
+                    Lexer::tokens[static_cast<size_t>(i) + 1].Value == "++" ||
+                    Lexer::tokens[static_cast<size_t>(i) + 1].Value == "--")) {
+            ASTnode::Node statement = help.parseExpression(i);
+            if ((statement.Type != ASTnode::DATA_TYPES ||
+                 !statement.Value.empty() || !statement.Children.empty()) &&
+                static_cast<size_t>(i) < Lexer::tokens.size() &&
+                Lexer::tokens[static_cast<size_t>(i)].Value == ";") {
+                ++i;
+                FunctionBody.Children.push_back(statement);
+            } else {
+                std::cerr << "Syntax Error: invalid expression statement\n";
+            }
         } else if (currentValue == "[") {
             FunctionBody.Children.push_back(help.parseBlock(i));
         } else {
+            std::cerr << "Syntax Error: unexpected token in function body: "
+                      << currentValue << '\n';
             ++i;
         }
 

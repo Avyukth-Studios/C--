@@ -1,7 +1,7 @@
 #include "../../../Include/includes.h"
-Helper help;
-VariableDeclaration vd;
-IterationStatement is;
+static Helper help;
+static VariableDeclaration vd;
+static IterationStatement is;
 void IterationStatement::ParseWhileStatement(int &i, int &b)
 {
     WhileStatementNode = ASTnode::MakeNode(ASTnode::WHILE_STATEMENT, "");
@@ -22,7 +22,7 @@ void IterationStatement::ParseWhileStatement(int &i, int &b)
         return;
     }
     ASTnode::Node condition = help.parseCondition(i);
-    if (condition.Children.size() != 4 ||
+    if ((condition.Value.empty() && condition.Children.empty()) ||
         !help.Universal(i, {true, true, true, "["}))
     {
         std::cerr << "Syntax Error: expected while condition or missing '{'\n";
@@ -71,7 +71,7 @@ void IterationStatement::ParseForCondition(int &i, std::string input)
     ForStatementNode.Children.push_back(declaration.VariableDeclarationNode);
 
     ASTnode::Node condition = help.parseCondition(i);
-    if (condition.Children.size() != 4) {
+    if (condition.Value.empty() && condition.Children.empty()) {
         std::cerr << "Syntax Error: expected for-loop condition\n";
         return;
     }

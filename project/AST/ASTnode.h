@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -59,6 +60,9 @@ class ASTnode
         Node_Properties Type;
         std::string Value;
         std::vector<Node> Children;
+        std::string SourceFile;
+        std::size_t Line = 0;
+        std::size_t Column = 0;
     };
 
     static ASTnode::Node MakeNode(ASTnode::Node_Properties type, const std::string& value);
